@@ -309,9 +309,13 @@ async function serveNcmApi(options) {
 
   /** @type {import('express').Express & ExpressExtension} */
   const appExt = app
-  appExt.server = app.listen(port, host, () => {
+    appExt.server = app.listen(port, host, () => {
     console.log(`server running @ http://${host ? host : 'localhost'}:${port}`)
   })
+
+  const { attachYtmConnect } = require('./ytm-connect-relay')
+  const ytmRelay = attachYtmConnect(appExt.server, { path: '/ytm-connect' })
+  appExt.get('/ytm-connect/health', ytmRelay.httpHandler)
 
   return appExt
 }
